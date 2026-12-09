@@ -1,6 +1,6 @@
 ---
 name: angular-strict-separation
-description: Enforces strict separation of HTML, SCSS, and TypeScript in Angular components. Triggers when creating or migrating components.
+description: Separacao estrita de HTML, SCSS e TypeScript em componentes Angular.
 ---
 
 # Regras de Separação de Arquivos (Angular)

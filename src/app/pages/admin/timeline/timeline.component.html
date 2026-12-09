@@ -2,13 +2,13 @@
   <!-- Topbar / Hero de Controles -->
   <div class="timeline-hero-bar">
     <div class="hero-left">
-      <div class="hero-badge">
-        <ion-icon name="layers-outline"></ion-icon>
-        <span>Gestão Operacional de Obrigações</span>
+      <div class="hero-badge" [class.is-timeline-badge]="viewMode() === 'feed'">
+        <ion-icon [name]="viewMode() === 'feed' ? 'time-outline' : 'layers-outline'"></ion-icon>
+        <span>{{ viewMode() === 'feed' ? 'Cronograma & Prazos Fiscais' : 'Gestão Operacional de Obrigações' }}</span>
       </div>
-      <h1 class="hero-title">Painel de Tarefas & Linha do Tempo</h1>
+      <h1 class="hero-title">{{ viewMode() === 'feed' ? 'Linha do Tempo de Obrigações' : 'Painel de Tarefas' }}</h1>
       <p class="hero-subtitle">
-        Controle de rotinas fiscais, fechamento contábil, checklists e trâmite de documentos
+        {{ viewMode() === 'feed' ? 'Acompanhamento cronológico de vencimentos, guias de tributos e rotinas contábeis por competência' : 'Controle de rotinas fiscais, fechamento contábil, checklists e trâmite de documentos' }}
       </p>
     </div>
 
@@ -274,8 +274,28 @@
                   @if (task.checklist && task.checklist.length > 0) {
                     <div class="checklist-badge" title="Progresso do Checklist">
                       <ion-icon name="checkbox-outline"></ion-icon>
-                      <span>{{ (task.checklist | json) ? '' : '' }}</span>
+                      <span>{{ getTaskChecklistProgress(task) }}</span>
                     </div>
+                  }
+                  @if (task.requiredDocuments && task.requiredDocuments.length > 0) {
+                    @let docSummary = getTaskDocSummary(task);
+                    @if (docSummary.toValidateCount > 0) {
+                      <div class="doc-badge is-to-validate" title="{{ docSummary.toValidateCount }} documento(s) enviado(s) aguardando validação">
+                        <span class="notify-pulse-dot"></span>
+                        <ion-icon name="arrow-down-circle-outline"></ion-icon>
+                        <span>{{ docSummary.toValidateCount }} val.</span>
+                      </div>
+                    } @else if (docSummary.pendingCount > 0) {
+                      <div class="doc-badge is-pending" title="{{ docSummary.pendingCount }} documento(s) pendente(s) do cliente">
+                        <ion-icon name="attach-outline"></ion-icon>
+                        <span>{{ docSummary.pendingCount }} pend.</span>
+                      </div>
+                    } @else if (docSummary.allDone) {
+                      <div class="doc-badge is-all-valid" title="Todos os documentos foram entregues e validados">
+                        <ion-icon name="checkmark-done-outline"></ion-icon>
+                        <span>Docs OK</span>
+                      </div>
+                    }
                   }
                 </div>
               </div>
@@ -498,12 +518,20 @@
                   <ion-icon name="information-circle-outline" class="info-help-icon" title="Arquivos e guias que devem ser anexados ou validados"></ion-icon>
                 </div>
                 <div class="strip-right-controls">
-                  <button type="button" class="btn-gestta-recover" (click)="$event.stopPropagation(); recoverDocuments()" title="Disparar recobrança de pendências">
-                    <ion-icon name="mail-outline"></ion-icon>
-                    <span>Recobrar</span>
-                  </button>
+                  @let activeDocSummary = getTaskDocSummary(task);
+                  @if (activeDocSummary.pendingCount > 0) {
+                    <button type="button" class="btn-gestta-recover" (click)="$event.stopPropagation(); recoverDocuments()" title="Disparar e-mail de recobrança para contatos da empresa">
+                      <ion-icon name="mail-outline"></ion-icon>
+                      <span>Recobrar ({{ activeDocSummary.pendingCount }})</span>
+                    </button>
+                  } @else if (activeDocSummary.total > 0 && activeDocSummary.allDone) {
+                    <span class="badge-all-docs-ok" title="Todos os documentos foram entregues e validados">
+                      <ion-icon name="checkmark-done-outline"></ion-icon>
+                      <span>Todos Recebidos</span>
+                    </span>
+                  }
                   <span class="strip-counter-plain">
-                    {{ (task.requiredDocuments || []).length }} docs
+                    {{ getDocSummaryText(task) }}
                   </span>
                 </div>
               </div>
@@ -511,20 +539,20 @@
               @if (isDocsAccordionOpen()) {
                 <div class="section-items-list accordion-body animate-fade-in">
                   @for (docReq of task.requiredDocuments; track docReq._id) {
-                    <div class="doc-requirement-row" [class.is-done]="docReq.status === 'ENVIADO' || docReq.status === 'VALIDADO'">
+                    <div class="doc-requirement-row" [class.is-done]="docReq.status === 'ENVIADO' || docReq.status === 'VALIDADO'" [class.is-to-validate]="docReq.status === 'ENVIADO'">
                       <div class="doc-info-col">
                         <div class="doc-title-row">
                           <strong class="doc-req-title">{{ docReq.title }}</strong>
                           <span class="doc-status-tag" [class]="'doc-' + docReq.status.toLowerCase()">
-                            {{ docReq.status }}
+                            {{ docReq.status === 'ENVIADO' ? 'AGUARDANDO VALIDAÇÃO' : docReq.status }}
                           </span>
                         </div>
                         @if (docReq.description) {
                           <p class="doc-req-desc">{{ docReq.description }}</p>
                         }
-                        @if (docReq.uploadedBy) {
+                        @if (docReq.uploadedAt) {
                           <small class="doc-meta-sub">
-                            Anexado por {{ docReq.uploadedBy.name }} em {{ docReq.uploadedAt | date: 'dd/MM/yyyy HH:mm' }}
+                            Anexado por <strong>{{ docReq.uploadedBy?.name || 'Cliente' }}</strong> em {{ docReq.uploadedAt | date: 'dd/MM/yyyy HH:mm' }}
                           </small>
                         }
                         @if (docReq.disregardReason) {
@@ -535,6 +563,12 @@
                       </div>
 
                       <div class="doc-actions-col">
+                        @if (docReq.status === 'ENVIADO') {
+                          <button type="button" class="btn-validate-doc" (click)="validateDocument(docReq)" title="Validar e aprovar documento">
+                            <ion-icon name="checkmark-outline"></ion-icon>
+                            <span>Validar</span>
+                          </button>
+                        }
                         @if (docReq.fileUrl || docReq.documentId) {
                           <button type="button" class="btn-view-doc" (click)="openDocFile(docReq)">
                             <ion-icon name="document-text-outline"></ion-icon>
@@ -739,99 +773,177 @@
   }
 
   <!-- ========================================================================= -->
-  <!-- MODO 2: LINHA DO TEMPO TRADICIONAL (FEED DE CARDS) -->
+  <!-- MODO 2: LINHA DO TEMPO CRONOLÓGICA (TIMELINE FEED DE ALTA PERFORMANCE) -->
   <!-- ========================================================================= -->
   @if (viewMode() === 'feed' && !taskService.isLoading()) {
-    <div class="status-segment-bar">
-      <ion-segment
-        [value]="taskService.selectedStatusFilter()"
-        (ionChange)="onFilterChange($event)"
-        [scrollable]="true"
-        mode="ios"
-        class="custom-segment"
-      >
-        <ion-segment-button value="ALL"><ion-label>TODAS</ion-label></ion-segment-button>
-        <ion-segment-button [value]="TaskStatus.ABERTA"><ion-label>EM ABERTO</ion-label></ion-segment-button>
-        <ion-segment-button [value]="TaskStatus.EM_ANDAMENTO"><ion-label>EM ANDAMENTO</ion-label></ion-segment-button>
-        <ion-segment-button [value]="TaskStatus.CONCLUIDO"><ion-label>CONCLUÍDAS</ion-label></ion-segment-button>
-        <ion-segment-button [value]="TaskStatus.IMPEDIMENTO"><ion-label>IMPEDIMENTOS</ion-label></ion-segment-button>
-      </ion-segment>
-    </div>
+    <div class="timeline-view-wrapper">
+      
+      <!-- Barra Superior de Filtros de Status da Timeline -->
+      <div class="status-segment-bar">
+        <ion-segment
+          [value]="taskService.selectedStatusFilter()"
+          (ionChange)="onFilterChange($event)"
+          [scrollable]="true"
+          mode="ios"
+          class="custom-segment"
+        >
+          <ion-segment-button value="ALL"><ion-label>TODAS ({{ timelineTasks().length }})</ion-label></ion-segment-button>
+          <ion-segment-button [value]="TaskStatus.ABERTA"><ion-label>EM ABERTO</ion-label></ion-segment-button>
+          <ion-segment-button [value]="TaskStatus.EM_ANDAMENTO"><ion-label>EM ANDAMENTO</ion-label></ion-segment-button>
+          <ion-segment-button [value]="TaskStatus.CONCLUIDO"><ion-label>CONCLUÍDAS</ion-label></ion-segment-button>
+          <ion-segment-button [value]="TaskStatus.IMPEDIMENTO"><ion-label>IMPEDIMENTOS</ion-label></ion-segment-button>
+        </ion-segment>
+      </div>
 
-    <div class="timeline-feed">
-      @for (task of taskService.filteredTasks(); track task._id) {
-        <div class="timeline-item-card" [class.is-done]="task.status === TaskStatus.CONCLUIDO" [class.is-impediment]="task.status === TaskStatus.IMPEDIMENTO">
-          <div class="timeline-indicator-col">
-            <div class="indicator-dot" [class]="'status-' + task.status.toLowerCase()">
-              <ion-icon [name]="getStatusIcon(task.status)"></ion-icon>
-            </div>
-            <div class="indicator-line"></div>
-          </div>
+      <!-- Feed Cronológico da Linha do Tempo -->
+      <div class="chronological-timeline">
+        @for (task of timelineTasks(); track task._id) {
+          @let dueInfo = getDueDateRelativeLabel(task.dueDate);
+          @let docInfo = getTaskDocSummary(task);
 
-          <div class="task-card-body">
-            <div class="card-header-row">
-              <div class="badges-row">
-                <span class="category-pill" [class]="'cat-' + task.category.toLowerCase()">
-                  {{ task.category }}
-                </span>
-                <span class="company-name-badge">
-                  <ion-icon name="business-outline"></ion-icon>
-                  {{ task.companyId.tradeName || task.companyId.corporateName }}
-                </span>
+          <div
+            class="timeline-node-card animate-fade-in"
+            [class.is-done]="task.status === TaskStatus.CONCLUIDO"
+            [class.is-impediment]="task.status === TaskStatus.IMPEDIMENTO"
+            [class.is-overdue]="dueInfo.isOverdue && task.status !== TaskStatus.CONCLUIDO"
+          >
+            <!-- 1. Bloco de Calendário e Vencimento -->
+            <div class="timeline-date-column">
+              <div class="calendar-tile" [class.is-past]="dueInfo.isOverdue" [class.is-today]="dueInfo.isToday">
+                <span class="cal-month">{{ task.dueDate | date: 'MMM' }}</span>
+                <span class="cal-day">{{ task.dueDate | date: 'dd' }}</span>
+                <span class="cal-weekday">{{ task.dueDate | date: 'EEE' }}</span>
               </div>
-              <ion-badge [color]="getStatusBadgeColor(task.status)" class="task-status-pill">
-                {{ getStatusLabel(task.status) }}
-              </ion-badge>
+              <span
+                class="due-relative-tag"
+                [class.tag-overdue]="dueInfo.isOverdue && task.status !== TaskStatus.CONCLUIDO"
+                [class.tag-today]="dueInfo.isToday"
+                [class.tag-done]="task.status === TaskStatus.CONCLUIDO"
+              >
+                {{ task.status === TaskStatus.CONCLUIDO ? 'Entregue' : dueInfo.label }}
+              </span>
             </div>
 
-            <h3 class="task-card-title">{{ task.title }}</h3>
-            <p class="task-card-desc">{{ task.description }}</p>
-
-            <div class="card-meta-row">
-              <div class="meta-item">
-                <ion-icon name="calendar-outline"></ion-icon>
-                <span>Vencimento: <strong>{{ task.dueDate | date: 'dd/MM/yyyy' }}</strong></span>
+            <!-- 2. Espinha Dorsal / Marcador da Timeline -->
+            <div class="timeline-spine">
+              <div class="spine-marker" [class]="'marker-' + task.status.toLowerCase()">
+                <ion-icon [name]="getStatusIcon(task.status)"></ion-icon>
               </div>
-              @if (task.taxAmount) {
-                <div class="meta-item tax-highlight">
-                  <span>Valor: <strong>{{ task.taxAmount | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></span>
+              <div class="spine-line"></div>
+            </div>
+
+            <!-- 3. Cartão Principal da Obrigação -->
+            <div class="timeline-content-card">
+              <!-- Topo do Card: Categoria, Empresa e Badge de Status -->
+              <div class="card-headline">
+                <div class="headline-tags">
+                  <span class="category-pill" [class]="'cat-' + task.category.toLowerCase()">
+                    {{ task.category }}
+                  </span>
+                  <span class="company-badge">
+                    <ion-icon name="business-outline"></ion-icon>
+                    <strong>{{ task.companyId.tradeName || task.companyId.corporateName }}</strong>
+                  </span>
+                  <span class="competence-chip">Comp: {{ task.competence }}</span>
                 </div>
+
+                <span class="status-indicator-badge" [class]="'status-' + task.status.toLowerCase()">
+                  {{ getStatusLabel(task.status) }}
+                </span>
+              </div>
+
+              <!-- Título & Descrição da Obrigação -->
+              <h3 class="obligation-title">{{ task.title }}</h3>
+              @if (task.description) {
+                <p class="obligation-desc">{{ task.description }}</p>
               }
-              <div class="meta-item">
-                <span>Competência: <strong>{{ task.competence }}</strong></span>
+
+              <!-- Grid de Métricas & Insumos da Tarefa -->
+              <div class="obligation-insights-grid">
+                <!-- Checklist -->
+                @if (task.checklist && task.checklist.length > 0) {
+                  <div class="insight-item checklist-insight">
+                    <ion-icon name="checkbox-outline"></ion-icon>
+                    <span>Checklist: <strong>{{ getTaskChecklistProgress(task) }}</strong></span>
+                  </div>
+                }
+
+                <!-- Documentos Solicitados -->
+                @if (task.requiredDocuments && task.requiredDocuments.length > 0) {
+                  <div class="insight-item doc-insight" [class.has-alert]="docInfo.toValidateCount > 0 || docInfo.pendingCount > 0">
+                    @if (docInfo.toValidateCount > 0) {
+                      <span class="notify-pulse-dot"></span>
+                      <ion-icon name="arrow-down-circle-outline" class="text-primary"></ion-icon>
+                      <span><strong>{{ docInfo.toValidateCount }} doc(s)</strong> para validar</span>
+                    } @else if (docInfo.pendingCount > 0) {
+                      <ion-icon name="attach-outline" class="text-warning"></ion-icon>
+                      <span><strong>{{ docInfo.pendingCount }} doc(s)</strong> pendente(s)</span>
+                    } @else if (docInfo.allDone) {
+                      <ion-icon name="checkmark-done-outline" class="text-success"></ion-icon>
+                      <span>Docs <strong>OK ({{ docInfo.total }}/{{ docInfo.total }})</strong></span>
+                    }
+                  </div>
+                }
+
+                <!-- Valor da Guia / Tributo (se houver) -->
+                @if (task.taxAmount) {
+                  <div class="insight-item tax-value-insight">
+                    <ion-icon name="barcode-outline"></ion-icon>
+                    <span>Guia: <strong>{{ task.taxAmount | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></span>
+                  </div>
+                }
+
+                <!-- Responsável / Atribuído -->
+                <div class="insight-item staff-insight">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                  <span>{{ task.assignedTo?.name || 'Equipe TaxSmart' }}</span>
+                </div>
+              </div>
+
+              <!-- Ações Rápidas da Linha do Tempo -->
+              <div class="timeline-actions-footer">
+                <div class="actions-group-primary">
+                  @if (isAccountant()) {
+                    <button type="button" class="btn-action-status" (click)="openStatusAction(task)">
+                      <ion-icon name="refresh-outline"></ion-icon>
+                      <span>Alterar Status</span>
+                    </button>
+                  }
+                  @if (task.pixCode) {
+                    <button type="button" class="btn-action-pix" (click)="copyPixCode(task.pixCode, task.taxAmount)" title="Copiar chave PIX Copia e Cola">
+                      <ion-icon name="copy-outline"></ion-icon>
+                      <span>Copiar PIX</span>
+                    </button>
+                  }
+                  @if (task.barcode) {
+                    <button type="button" class="btn-action-barcode" (click)="copyBarcode(task.barcode)" title="Copiar linha digitável do boleto">
+                      <ion-icon name="barcode-outline"></ion-icon>
+                      <span>Código Boleto</span>
+                    </button>
+                  }
+                  @if (task.pdfUrl) {
+                    <button type="button" class="btn-action-pdf" (click)="openPdf(task.pdfUrl)" title="Visualizar ou baixar PDF da guia">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <span>Visualizar Guia PDF</span>
+                    </button>
+                  }
+                </div>
+
+                <button type="button" class="btn-switch-to-cockpit" (click)="selectTask(task); viewMode.set('gestta')" title="Abrir tarefa no Painel Operacional de 3 Colunas">
+                  <span>Abrir no Painel</span>
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </button>
               </div>
             </div>
-
-            <!-- Botões de Ação -->
-            <div class="card-actions-row">
-              @if (isAccountant()) {
-                <button type="button" class="btn-action-status" (click)="openStatusAction(task)">
-                  <ion-icon name="refresh-outline"></ion-icon>
-                  <span>Alterar Status</span>
-                </button>
-              }
-              @if (task.pixCode) {
-                <button type="button" class="btn-action-pix" (click)="copyPixCode(task.pixCode, task.taxAmount)">
-                  <ion-icon name="copy-outline"></ion-icon>
-                  <span>Copiar PIX</span>
-                </button>
-              }
-              @if (task.barcode) {
-                <button type="button" class="btn-action-barcode" (click)="copyBarcode(task.barcode)">
-                  <ion-icon name="barcode-outline"></ion-icon>
-                  <span>Código Boleto</span>
-                </button>
-              }
-              @if (task.pdfUrl) {
-                <button type="button" class="btn-view-pdf" (click)="openPdf(task.pdfUrl)">
-                  <ion-icon name="document-text-outline"></ion-icon>
-                  <span>Visualizar Guia PDF</span>
-                </button>
-              }
-            </div>
           </div>
-        </div>
-      }
+        } @empty {
+          <div class="timeline-empty-card">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <h3>Nenhuma obrigação encontrada</h3>
+            <p>Nenhuma tarefa ou guia cadastrada para a competência e filtros selecionados.</p>
+          </div>
+        }
+      </div>
     </div>
   }
 

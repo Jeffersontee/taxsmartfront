@@ -1,6 +1,6 @@
 ---
 name: skeleton-layout
-description: Diretrizes de layout, sincronização e dimensionamento de componentes ion-skeleton-text.
+description: Layouts com ion-skeleton-text para estados de carregamento fluido.
 ---
 
 Esta skill fornece diretrizes sobre **skeleton-layout** no ecossistema TaxSmart Front.

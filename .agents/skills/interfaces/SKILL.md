@@ -1,6 +1,6 @@
 ---
 name: interfaces
-description: Diretrizes automáticas para interfaces.
+description: Tipagem TypeScript e contratos de interfaces do frontend.
 ---
 
 Esta skill fornece diretrizes sobre **interfaces** no ecossistema TaxSmart Front.

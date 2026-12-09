@@ -1,6 +1,6 @@
 ---
 name: source-of-truth
-description: Guidelines to ensure and verify the absolute source of truth across the project, identifying data redundancy, fallback hacks, and suggesting architectural corrections.
+description: Garantia de fonte unica de verdade para estado e dados.
 ---
 
 Esta skill fornece diretrizes sobre **source-of-truth** no ecossistema TaxSmart Front.

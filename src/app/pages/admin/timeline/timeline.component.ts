@@ -1,7 +1,8 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, NavigationEnd } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import {
   IonContent,
   IonHeader,
@@ -68,6 +69,10 @@ import {
   gridOutline,
   listOutline,
   chevronDownOutline,
+  checkmarkDoneOutline,
+  attachOutline,
+  arrowDownCircleOutline,
+  checkmarkOutline,
   chevronUpOutline,
   contractOutline,
   expandOutline,
@@ -80,7 +85,7 @@ import { CompanyService } from '../../../services/company/company.service';
 import { StaffService } from '../../../services/staff/staff.service';
 import { AuthService } from '../../../services/auth/auth.service';
 import { DocumentService } from '../../../services/document/document.service';
-import { TaskStatus, TaskCategory, ITask, ITaskChecklist, ITaskRequiredDocument } from '../../../models/task.model';
+import { TaskStatus, TaskDocumentStatus, TaskCategory, ITask, ITaskChecklist, ITaskRequiredDocument } from '../../../models/task.model';
 import { TaskCreateModalComponent } from '../../../components/task-create-modal/task-create-modal.component';
 
 @Component({
@@ -257,6 +262,10 @@ export class TimelineComponent implements OnInit, OnDestroy {
       gridOutline,
       listOutline,
       chevronDownOutline,
+  checkmarkDoneOutline,
+  attachOutline,
+  arrowDownCircleOutline,
+  checkmarkOutline,
       chevronUpOutline,
       contractOutline,
       expandOutline,
@@ -266,18 +275,105 @@ export class TimelineComponent implements OnInit, OnDestroy {
     });
   }
 
+  private routerSub?: Subscription;
+
+  // Lista ordenada cronologicamente por vencimento para o modo Linha do Tempo
+  timelineTasks = computed(() => {
+    const list = [...this.taskService.filteredTasks()];
+    return list.sort((a, b) => {
+      const dateA = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+      const dateB = b.dueDate ? new Date(b.dueDate).getTime() : 0;
+      return dateA - dateB;
+    });
+  });
+
   ngOnInit(): void {
-    if (this.router.url.includes('timeline')) {
+    this.updateViewModeFromUrl(this.router.url);
+    this.fetchData();
+    this.companyService.loadCompanies().subscribe();
+    this.staffService.loadStaffMembers().subscribe();
+
+    this.routerSub = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        this.updateViewModeFromUrl(event.urlAfterRedirects || event.url);
+      });
+  }
+
+  private updateViewModeFromUrl(url: string): void {
+    if (url.includes('timeline')) {
       this.viewMode.set('feed');
     } else {
       this.viewMode.set('gestta');
     }
-    this.fetchData();
-    this.companyService.loadCompanies().subscribe();
-    this.staffService.loadStaffMembers().subscribe();
+  }
+
+  getDueDateRelativeLabel(dueDate?: string): { label: string; isOverdue: boolean; isToday: boolean } {
+    if (!dueDate) return { label: 'Sem data', isOverdue: false, isToday: false };
+    const due = new Date(dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const dueDay = new Date(due.getFullYear(), due.getMonth(), due.getDate());
+    const diffDays = Math.ceil((dueDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) return { label: `${Math.abs(diffDays)}d atrasado`, isOverdue: true, isToday: false };
+    if (diffDays === 0) return { label: 'Vence hoje', isOverdue: false, isToday: true };
+    if (diffDays === 1) return { label: 'Vence amanhã', isOverdue: false, isToday: false };
+    return { label: `Em ${diffDays} dias`, isOverdue: false, isToday: false };
+  }
+
+  getTaskChecklistProgress(task: ITask): string {
+    if (!task.checklist || task.checklist.length === 0) return '';
+    const completed = task.checklist.filter((i) => i.completed).length;
+    return `${completed}/${task.checklist.length}`;
+  }
+
+  getTaskDocSummary(task: ITask): {
+    total: number;
+    pendingCount: number;
+    toValidateCount: number;
+    validatedCount: number;
+    disregardedCount: number;
+    allDone: boolean;
+  } {
+    const docs = task.requiredDocuments || [];
+    const total = docs.length;
+    const pendingCount = docs.filter((d) => d.status === TaskDocumentStatus.PENDENTE).length;
+    const toValidateCount = docs.filter((d) => d.status === TaskDocumentStatus.ENVIADO).length;
+    const validatedCount = docs.filter((d) => d.status === TaskDocumentStatus.VALIDADO).length;
+    const disregardedCount = docs.filter((d) => d.status === TaskDocumentStatus.DESCONSIDERADO).length;
+    const allDone = total > 0 && (validatedCount + disregardedCount) === total;
+
+    return {
+      total,
+      pendingCount,
+      toValidateCount,
+      validatedCount,
+      disregardedCount,
+      allDone,
+    };
+  }
+
+  getDocSummaryText(task: ITask): string {
+    const s = this.getTaskDocSummary(task);
+    if (s.total === 0) return '0 docs';
+    if (s.allDone) return `${s.validatedCount}/${s.total} validados`;
+    if (s.toValidateCount > 0) return `${s.toValidateCount} para validar`;
+    return `${s.pendingCount} pendente${s.pendingCount > 1 ? 's' : ''} de ${s.total}`;
+  }
+
+  validateDocument(docReq: ITaskRequiredDocument): void {
+    const task = this.activeTask();
+    if (!task?._id || !docReq?._id) return;
+
+    this.taskService.validateRequiredDocument(task._id, docReq._id).subscribe({
+      next: () => this.showToast(`Documento "${docReq.title}" validado com sucesso!`),
+      error: (err) => this.showToast(err?.error?.error?.message || 'Erro ao validar documento.'),
+    });
   }
 
   ngOnDestroy(): void {
+    this.routerSub?.unsubscribe();
     if (this.timerInterval) {
       clearInterval(this.timerInterval);
     }

@@ -313,6 +313,14 @@
 
     <!-- Sidebar Bottom Logout -->
     <div class="sidebar-footer">
+      @if (!authService.isSuperAdmin()) {
+        <button class="logout-action-btn" (click)="confirmDeleteAccount()" title="Excluir minha conta">
+          <ion-icon name="trash-outline"></ion-icon>
+          @if (!isSidebarCollapsed()) {
+            <span>Excluir minha conta</span>
+          }
+        </button>
+      }
       <button class="logout-action-btn" (click)="logout()" title="Sair do Sistema">
         <ion-icon name="log-out-outline"></ion-icon>
         @if (!isSidebarCollapsed()) {

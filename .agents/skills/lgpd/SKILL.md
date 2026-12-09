@@ -1,6 +1,6 @@
 ---
 name: lgpd
-description: Regras e padrões de conformidade com a LGPD (Lei Geral de Proteção de Dados), consentimento de biometria, termos de uso, OTP e auditoria no ecossistema Adega Pinguins.
+description: Conformidade LGPD, termos de aceite, consentimento e auditoria.
 ---
 
 Esta skill fornece diretrizes sobre **lgpd** no ecossistema TaxSmart Front.

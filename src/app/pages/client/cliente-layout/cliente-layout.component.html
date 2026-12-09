@@ -275,6 +275,20 @@
 
     <!-- Rodapé com Logout -->
     <div class="sidebar-footer">
+    <div class="sidebar-footer">
+      @if (!authService.isSuperAdmin()) {
+        <button
+          type="button"
+          class="logout-action-btn"
+          (click)="confirmDeleteAccount()"
+          title="Excluir minha conta"
+        >
+          <ion-icon name="trash-outline"></ion-icon>
+          @if (!isSidebarCollapsed()) {
+            <span>Excluir minha conta</span>
+          }
+        </button>
+      }
       <button
         type="button"
         class="logout-action-btn"

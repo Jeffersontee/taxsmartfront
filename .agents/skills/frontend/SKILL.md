@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Diretrizes de padronização para a skill frontend.
+description: Diretrizes e convencoes de desenvolvimento para o frontend.
 ---
 
 Esta skill fornece diretrizes sobre **frontend** no ecossistema TaxSmart Front.

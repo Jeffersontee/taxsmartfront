@@ -1,6 +1,6 @@
 ---
 name: security-https
-description: Diretrizes de padronização para a skill security-https.
+description: Politicas de seguranca de transporte, HTTPS e headers no frontend.
 ---
 
 Esta skill fornece diretrizes sobre **security-https** no ecossistema TaxSmart Front.

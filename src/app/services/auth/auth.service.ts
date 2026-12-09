@@ -198,6 +198,16 @@ export class AuthService {
   }
 
   /**
+   * Exclui e anonimiza a conta do usuário autenticado (Apple Guideline 5.1.1(v) / LGPD)
+   */
+  deleteMyAccount(): Observable<ApiResponse<void>> {
+    return this.http.delete<ApiResponse<void>>(`${environment.apiUrl}/users/me`).pipe(
+      tap(() => this.logout()),
+      catchError((err) => throwError(() => err))
+    );
+  }
+
+  /**
    * Redireciona o usuário para o dashboard apropriado conforme seu perfil
    */
   redirectAfterLogin(): void {

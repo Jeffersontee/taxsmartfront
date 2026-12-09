@@ -260,6 +260,25 @@ export class TaskService {
   }
 
   /**
+   * Valida e aprova documento submetido pelo cliente
+   */
+  validateRequiredDocument(taskId: string, docId: string): Observable<ApiResponse<ITask>> {
+    const url = `${this.baseUrl}${Strings.API_TASKS}/${taskId}/required-documents/${docId}/validate`;
+    return this.http.patch<ApiResponse<ITask>>(url, {}).pipe(
+      tap((response) => {
+        if (response.success && response.data) {
+          this.tasks.update((items) =>
+            items.map((t) => (t._id === taskId ? response.data! : t))
+          );
+          if (this.selectedTask()?._id === taskId) {
+            this.selectedTask.set(response.data);
+          }
+        }
+      })
+    );
+  }
+
+  /**
    * Adiciona comentário à tarefa
    */
   addComment(taskId: string, message: string): Observable<ApiResponse<any>> {

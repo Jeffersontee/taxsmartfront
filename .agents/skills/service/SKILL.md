@@ -1,6 +1,6 @@
 ---
 name: service
-description: Diretrizes de padronização para a skill service.
+description: Estrutura e padronizacao de Angular Services com injecao via inject().
 ---
 
 Esta skill fornece diretrizes sobre **service** no ecossistema TaxSmart Front.

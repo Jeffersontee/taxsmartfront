@@ -1,6 +1,6 @@
 ---
 name: info-banner
-description: Padrão de componente/bloco visual .info-banner com comportamento expandível/colapsável integrado com o HelpService.
+description: Componente .info-banner colapsavel integrado ao HelpService.
 ---
 
 Esta skill fornece diretrizes sobre **info-banner** no ecossistema TaxSmart Front.

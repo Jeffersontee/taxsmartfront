@@ -1,6 +1,6 @@
 ---
 name: oauth-integration
-description: Diretrizes de padronização para a skill oauth-integration.
+description: Autenticacao e fluxos OAuth com provedores externos.
 ---
 
 Esta skill fornece diretrizes sobre **oauth-integration** no ecossistema TaxSmart Front.

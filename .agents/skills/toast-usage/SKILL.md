@@ -1,6 +1,6 @@
 ---
 name: toast-usage
-description: Diretrizes atualizadas para toast-usage.
+description: Exibicao padronizada de mensagens toast de sucesso, erro e alerta.
 ---
 
 Esta skill fornece diretrizes sobre **toast-usage** no ecossistema TaxSmart Front.

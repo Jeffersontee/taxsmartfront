@@ -1,6 +1,6 @@
 ---
 name: ionic-angular-components
-description: Diretrizes de padronização para a skill ionic-angular-components.
+description: Padronizacao e uso de componentes nativos do Ionic no Angular.
 ---
 
 Esta skill fornece diretrizes sobre **ionic-angular-components** no ecossistema TaxSmart Front.

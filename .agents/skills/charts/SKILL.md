@@ -1,6 +1,6 @@
 ---
 name: charts
-description: Diretrizes de padronização para a skill charts.
+description: Padroes de renderizacao e responsividade para graficos no frontend.
 ---
 
 Esta skill fornece diretrizes sobre **charts** no ecossistema TaxSmart Front.

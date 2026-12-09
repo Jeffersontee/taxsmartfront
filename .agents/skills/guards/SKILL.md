@@ -1,6 +1,6 @@
 ---
 name: guards
-description: Diretrizes automáticas para guards.
+description: Guards de autenticacao, autorizacao por papel e protecao de rotas.
 ---
 
 Esta skill fornece diretrizes sobre **guards** no ecossistema TaxSmart Front.

@@ -1,6 +1,6 @@
 ---
 name: log-error-verification
-description: Diretrizes de padronização para a skill log-error-verification.
+description: Verificacao e tratamento padronizado de logs e erros na UI.
 ---
 
 Esta skill fornece diretrizes sobre **log-error-verification** no ecossistema TaxSmart Front.

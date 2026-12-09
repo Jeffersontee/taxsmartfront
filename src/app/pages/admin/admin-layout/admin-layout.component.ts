@@ -212,4 +212,10 @@ export class AdminLayoutComponent implements OnInit {
   logout(): void {
     this.authService.logout();
   }
+
+  confirmDeleteAccount(): void {
+    if (window.confirm('Tem certeza que deseja excluir sua conta? Seus dados pessoais serão anonimizados conforme a LGPD e esta ação não poderá ser desfeita.')) {
+      this.authService.deleteMyAccount().subscribe();
+    }
+  }
 }

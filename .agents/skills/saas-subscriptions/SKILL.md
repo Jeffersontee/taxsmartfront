@@ -1,6 +1,6 @@
 ---
 name: saas-subscriptions
-description: Diretrizes de padronização para a skill saas-subscriptions.
+description: Gestao de planos, assinaturas e limites de uso do SaaS.
 ---
 
 Esta skill fornece diretrizes sobre **saas-subscriptions** no ecossistema TaxSmart Front.

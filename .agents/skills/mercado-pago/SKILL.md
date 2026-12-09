@@ -1,6 +1,6 @@
 ---
 name: mercado-pago
-description: Diretrizes de padronização para a skill mercado-pago.
+description: Integracao de checkout, pagamentos e webhooks do Mercado Pago.
 ---
 
 Esta skill fornece diretrizes sobre **mercado-pago** no ecossistema TaxSmart Front.

@@ -1,6 +1,6 @@
 ---
 name: modal
-description: Diretrizes de padronização para a skill modal.
+description: Padronizacao de abertura, fechamento e dados em modais Ionic/Angular.
 ---
 
 Esta skill fornece diretrizes sobre **modal** no ecossistema TaxSmart Front.

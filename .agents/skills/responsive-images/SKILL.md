@@ -1,6 +1,6 @@
 ---
 name: responsive-images
-description: Guides and component models for responsive and uncropped image handling across the ecosystem.
+description: Tratamento responsivo e otimizacao de imagens sem distorcao.
 ---
 
 Esta skill fornece diretrizes sobre **responsive-images** no ecossistema TaxSmart Front.

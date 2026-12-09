@@ -1,6 +1,6 @@
 ---
 name: dashboard-layout
-description: Diretrizes de padronização para a skill dashboard-layout.
+description: Padroes de layout, grids e cards para paineis e dashboards.
 ---
 
 Esta skill fornece diretrizes sobre **dashboard-layout** no ecossistema TaxSmart Front.

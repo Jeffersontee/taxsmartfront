@@ -1,6 +1,6 @@
 ---
 name: angular-ionic-imports
-description: Regras e instruções para garantir que componentes visuais do Ionic sejam corretamente importados em componentes Standalone do Angular 18+.
+description: Importacao correta de componentes visuais do Ionic em Standalone Components.
 ---
 
 # Importação de Componentes Ionic em Angular Standalone

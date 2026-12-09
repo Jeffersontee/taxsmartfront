@@ -1,6 +1,6 @@
 ---
 name: api-envelope
-description: Regras e padrões de envelopamento de respostas HTTP (API Envelope), higienização de tokens e remoção de legados no ecossistema Adega Pinguins.
+description: Envelope de resposta HTTP { success: true, data } e tratamento padronizado.
 ---
 
 Esta skill fornece diretrizes sobre **api-envelope** no ecossistema TaxSmart Front.

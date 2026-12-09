@@ -1,6 +1,6 @@
 ---
 name: angular-budget-styles
-description: Regras e melhores práticas para evitar o erro de 'maximum budget exceeded' em arquivos SCSS no Angular/Ionic, otimizando o CSS.
+description: Otimizacao de SCSS para evitar 'maximum budget exceeded' no Angular/Ionic.
 ---
 
 Esta skill fornece diretrizes sobre **angular-budget-styles** no ecossistema TaxSmart Front.

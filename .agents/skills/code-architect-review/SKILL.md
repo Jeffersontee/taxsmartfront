@@ -1,6 +1,6 @@
 ---
 name: code-architect-review
-description: Analisa todo o código do projeto, identifica melhorias arquiteturais e cria planos de refatoração para o ecossistema backend e frontend.
+description: Analise arquitetural, refatoracao e boas praticas de codigo no ecossistema.
 ---
 
 Esta skill fornece diretrizes sobre **code-architect-review** no ecossistema TaxSmart Front.
