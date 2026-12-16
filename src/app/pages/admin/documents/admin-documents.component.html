@@ -79,6 +79,7 @@
           <input
             #fileInput
             type="file"
+            multiple
             (change)="onFileSelected($event)"
             style="display: none"
             accept=".xml,.pdf,.ofx,.png,.jpeg,.jpg,.xlsx,.csv,.txt"
@@ -87,7 +88,7 @@
           <div class="drop-content">
             <ion-icon name="cloud-upload-outline" class="cloud-icon"></ion-icon>
             <strong class="drop-title">
-              {{ selectedFile() ? selectedFile()?.name : 'Arraste ou selecione arquivos' }}
+              {{ selectedFiles().length > 1 ? selectedFiles().length + ' arquivos selecionados' : (selectedFile() ? selectedFile()?.name : 'Arraste ou selecione arquivos') }}
             </strong>
             <span class="drop-hint">Formatos aceitos: PDF, XML, OFX, TXT, XLSX, PNG, JPG</span>
 
@@ -96,6 +97,30 @@
             </ion-button>
           </div>
         </div>
+
+        @if (selectedFiles().length > 0) {
+          <div class="batch-preview-list" style="margin: 12px 0; max-height: 160px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; background: #f8fafc;">
+            @for (f of selectedFiles(); track $index) {
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.82rem;">
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 75%; font-weight: 500;">
+                  {{ f.name }} <small style="color: #64748b;">({{ (f.size / 1024).toFixed(1) }} KB)</small>
+                </span>
+                <button type="button" (click)="removeSelectedFile($index)" style="background: none; border: none; color: #ef4444; cursor: pointer; font-weight: 600; font-size: 0.78rem;">
+                  Remover
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (isUploading()) {
+          <div style="margin: 10px 0;">
+            <ion-progress-bar type="indeterminate" color="primary"></ion-progress-bar>
+            <small style="display: block; margin-top: 4px; color: #475569; font-size: 0.78rem;">
+              Enviando e processando {{ selectedFiles().length }} arquivo(s)...
+            </small>
+          </div>
+        }
 
         @if (selectedFile()) {
           <div class="upload-options-grid">

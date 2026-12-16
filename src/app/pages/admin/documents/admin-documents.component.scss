@@ -106,10 +106,11 @@
 .upload-retractable-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 14px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  min-height: 460px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 
   .loose-policy-warning-banner {
     display: flex;

@@ -8,6 +8,7 @@ import {
   IonTitle,
   IonContent,
   IonButton,
+  IonProgressBar,
   IonIcon,
   IonBadge,
   IonSpinner,
@@ -67,6 +68,7 @@ import { Strings } from '../../../enum/strings';
     IonTitle,
     IonContent,
     IonButton,
+    IonProgressBar,
     IonIcon,
     IonBadge,
     IonSpinner,
@@ -118,6 +120,8 @@ export class AdminDocumentsComponent implements OnInit {
   uploadAttachedTo = signal<'Tarefa' | 'Avulso'>('Tarefa');
   uploadTaskId = signal<string>('');
   selectedFile = signal<File | null>(null);
+  selectedFiles = signal<File[]>([]);
+  uploadProgress = signal<number>(0);
   uploadModule = signal<string>('FISCAL');
   uploadDocType = signal<string>('NFE_XML');
   isDragging = signal<boolean>(false);
@@ -481,7 +485,9 @@ export class AdminDocumentsComponent implements OnInit {
     event.preventDefault();
     this.isDragging.set(false);
     if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-      this.selectedFile.set(event.dataTransfer.files[0]);
+      const files = Array.from(event.dataTransfer.files);
+      this.selectedFiles.set(files);
+      this.selectedFile.set(files[0]);
       if (this.selectedCompanyId() && !this.uploadCompanyId()) {
         this.uploadCompanyId.set(this.selectedCompanyId());
       }
@@ -491,11 +497,19 @@ export class AdminDocumentsComponent implements OnInit {
   onFileSelected(event: any): void {
     const files = event.target.files;
     if (files && files.length > 0) {
-      this.selectedFile.set(files[0]);
+      const fileArray = Array.from(files) as File[];
+      this.selectedFiles.set(fileArray);
+      this.selectedFile.set(fileArray[0]);
       if (this.selectedCompanyId() && !this.uploadCompanyId()) {
         this.uploadCompanyId.set(this.selectedCompanyId());
       }
     }
+  }
+
+  removeSelectedFile(index: number): void {
+    const updated = this.selectedFiles().filter((_, i) => i !== index);
+    this.selectedFiles.set(updated);
+    this.selectedFile.set(updated[0] || null);
   }
 
   submitUpload(): void {
@@ -529,8 +543,8 @@ export class AdminDocumentsComponent implements OnInit {
       }
     }
 
+    const files = this.selectedFiles();
     const formData = new FormData();
-    formData.append('file', file);
     formData.append('companyId', targetCompId);
     formData.append('competence', this.selectedCompetence());
     formData.append('module', this.uploadModule());
@@ -539,6 +553,40 @@ export class AdminDocumentsComponent implements OnInit {
     if (this.uploadAttachedTo() === 'Tarefa' && this.uploadTaskId()) {
       formData.append('taskId', this.uploadTaskId());
     }
+
+    if (files.length > 1) {
+      files.forEach((f) => formData.append('files', f));
+      this.documentService.uploadDocumentsBatch(formData).subscribe({
+        next: () => {
+          this.toastCtrl
+            .create({
+              message: `${files.length} arquivos enviados com sucesso e integrados ao sistema!`,
+              duration: 3000,
+              color: 'success',
+              position: 'top',
+            })
+            .then((t) => t.present());
+
+          this.selectedFile.set(null);
+          this.selectedFiles.set([]);
+          this.isUploadCardOpen.set(false);
+          this.loadDocs();
+        },
+        error: (err) => {
+          this.toastCtrl
+            .create({
+              message: err?.error?.error?.message || 'Erro ao enviar arquivos em lote.',
+              duration: 3500,
+              color: 'danger',
+              position: 'top',
+            })
+            .then((t) => t.present());
+        },
+      });
+      return;
+    }
+
+    formData.append('file', file);
 
     this.documentService.uploadDocument(formData).subscribe({
       next: () => {

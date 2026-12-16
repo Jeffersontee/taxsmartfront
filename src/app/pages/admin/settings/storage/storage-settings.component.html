@@ -57,21 +57,72 @@
     <div class="section-title-row">
       <h2 class="section-heading">Provedores de Armazenamento Suportados</h2>
       <span class="active-provider-label">
-        Provedor Padrão Ativo: <ion-badge color="success">CLOUDINARY</ion-badge>
+        Provedor Padrão Ativo: <ion-badge color="success">{{ activeProvider() }}</ion-badge>
       </span>
     </div>
 
     <div class="providers-grid">
-      <!-- Card 1: Cloudinary (Ativo / Principal) -->
-      <div class="provider-card active-card">
+      <!-- Card Cloudflare R2 -->
+      <div class="provider-card" [class.active-card]="activeProvider() === 'CLOUDFLARE_R2'">
+        <div class="card-top-row">
+          <div class="provider-brand-badge">
+            <ion-icon name="cloud-upload-outline"></ion-icon>
+            <span>Cloudflare R2</span>
+          </div>
+          @if (activeProvider() === 'CLOUDFLARE_R2') {
+            <span class="status-chip chip-connected">
+              <span class="pulse-dot"></span> Ativo & Conectado
+            </span>
+          } @else {
+            <span class="status-chip chip-standby">
+              S3-Compatível
+            </span>
+          }
+        </div>
+
+        <h3 class="provider-title">Cloudflare R2 Object Storage</h3>
+        <p class="provider-desc">
+          Armazenamento S3-compatível sem custo de egress (tráfego de saída), ideal para mídias, XMLs e PDFs do TaxSmart.
+        </p>
+
+        <div class="provider-meta-box">
+          <div class="meta-row">
+            <span class="meta-label">Pasta Raiz:</span>
+            <span class="meta-val"><code>taxsmart/</code></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Tipos Aceitos:</span>
+            <span class="meta-val">XML, OFX, PDF, PNG, JPG, WEBP, ZIP</span>
+          </div>
+        </div>
+
+        <div class="card-footer-actions" style="margin-top: 12px;">
+          @if (activeProvider() === 'CLOUDFLARE_R2') {
+            <span class="primary-label" style="color: #16a34a; font-weight: 700; font-size: 0.85rem;">Provedor Principal do Sistema</span>
+          } @else {
+            <ion-button size="small" fill="outline" color="primary" (click)="setActiveProvider('CLOUDFLARE_R2')">
+              Definir como Padrão
+            </ion-button>
+          }
+        </div>
+      </div>
+
+      <!-- Card 1: Cloudinary (Fallback) -->
+      <div class="provider-card" [class.active-card]="activeProvider() === 'CLOUDINARY'">
         <div class="card-top-row">
           <div class="provider-brand-badge cloudinary-badge">
             <ion-icon name="cloud-outline"></ion-icon>
             <span>Cloudinary</span>
           </div>
-          <span class="status-chip chip-connected">
-            <span class="pulse-dot"></span> Ativo & Conectado
-          </span>
+          @if (activeProvider() === 'CLOUDINARY') {
+            <span class="status-chip chip-connected">
+              <span class="pulse-dot"></span> Ativo & Conectado
+            </span>
+          } @else {
+            <span class="status-chip chip-standby">
+              Fallback Automático
+            </span>
+          }
         </div>
 
         <h3 class="provider-title">Cloudinary Media & Documents</h3>

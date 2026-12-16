@@ -218,6 +218,10 @@ export class AuthService {
     }
   }
 
+  public getToken(): string | null {
+    return this.getStoredToken();
+  }
+
   private getStoredToken(): string | null {
     try {
       return localStorage.getItem(TOKEN_KEY);

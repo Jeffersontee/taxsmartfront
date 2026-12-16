@@ -4,6 +4,7 @@ import { Observable, tap, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Strings } from '../../enum/strings';
 import { ApiResponse } from '../../models/user.model';
+import { AuthService } from '../auth/auth.service';
 
 export interface IDocumentItem {
   _id: string;
@@ -63,6 +64,7 @@ export interface IAuditLogItem {
 })
 export class DocumentService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   private readonly baseUrl = environment.apiBaseUrl || Strings.API_BASE_URL;
 
   documents = signal<IDocumentItem[]>([]);
@@ -137,6 +139,26 @@ export class DocumentService {
         if (response.success && newDoc) {
           this.documents.update((list) => [newDoc, ...list]);
           this.totalDocuments.update((count) => count + 1);
+        }
+      }),
+      catchError((error) => {
+        this.isUploading.set(false);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  uploadDocumentsBatch(formData: FormData): Observable<ApiResponse<IDocumentItem[]>> {
+    this.isUploading.set(true);
+    const url = `${this.baseUrl}${Strings.API_DOCUMENTS_UPLOAD}-batch`;
+
+    return this.http.post<ApiResponse<IDocumentItem[]>>(url, formData).pipe(
+      tap((response) => {
+        this.isUploading.set(false);
+        const newDocs = response.data || [];
+        if (response.success && newDocs.length) {
+          this.documents.update((list) => [...newDocs, ...list]);
+          this.totalDocuments.update((count) => count + newDocs.length);
         }
       }),
       catchError((error) => {
@@ -328,7 +350,7 @@ export class DocumentService {
    * Gera URL segura para streaming/visualização inline de PDF ou arquivo
    */
   getFileViewUrl(documentId: string): string {
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    const token = this.authService.getToken() || '';
     return `${this.baseUrl}${Strings.API_DOCUMENTS}/${documentId}/view?token=${encodeURIComponent(token)}`;
   }
 
@@ -336,7 +358,7 @@ export class DocumentService {
    * Gera URL segura para download direto
    */
   getFileDownloadUrl(documentId: string): string {
-    const token = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
+    const token = this.authService.getToken() || '';
     return `${this.baseUrl}${Strings.API_DOCUMENTS}/${documentId}/download?download=true&token=${encodeURIComponent(token)}`;
   }
 }
