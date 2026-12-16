@@ -1,0 +1,14 @@
+
+.wide-select-popover {
+  --width: 480px;
+  --max-width: 92vw;
+  ion-item {
+    --min-height: 44px;
+  }
+  ion-label,
+  .select-interface-option {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+}

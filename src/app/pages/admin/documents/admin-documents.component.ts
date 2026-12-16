@@ -506,6 +506,16 @@ export class AdminDocumentsComponent implements OnInit {
     }
   }
 
+  detectFilePreviewType(filename: string): string {
+    const lower = filename.toLowerCase();
+    if (lower.endsWith('.xml')) return 'XML Fiscal';
+    if (lower.endsWith('.ofx')) return 'Extrato OFX';
+    if (lower.endsWith('.pdf')) return 'PDF';
+    if (lower.endsWith('.xlsx') || lower.endsWith('.csv')) return 'Planilha';
+    if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'Imagem';
+    return 'Documento';
+  }
+
   removeSelectedFile(index: number): void {
     const updated = this.selectedFiles().filter((_, i) => i !== index);
     this.selectedFiles.set(updated);
@@ -557,11 +567,11 @@ export class AdminDocumentsComponent implements OnInit {
     if (files.length > 1) {
       files.forEach((f) => formData.append('files', f));
       this.documentService.uploadDocumentsBatch(formData).subscribe({
-        next: () => {
+        next: (res) => {
           this.toastCtrl
             .create({
-              message: `${files.length} arquivos enviados com sucesso e integrados ao sistema!`,
-              duration: 3000,
+              message: res?.message || `${files.length} arquivos enviados com sucesso e integrados ao sistema!`,
+              duration: 5000,
               color: 'success',
               position: 'top',
             })

@@ -37,7 +37,24 @@
 
       <div class="select-wrapper">
         <label>Competência:</label>
-        <div class="badge-competence">{{ selectedCompetence() }}</div>
+        <select
+        class="company-select"
+        [value]="selectedCompetence()"
+        (change)="selectedCompetence.set($any($event.target).value); loadAllData()"
+      >
+        <option value="01/2026">01/2026</option>
+        <option value="02/2026">02/2026</option>
+        <option value="03/2026">03/2026</option>
+        <option value="04/2026">04/2026</option>
+        <option value="05/2026">05/2026</option>
+        <option value="06/2026">06/2026</option>
+        <option value="07/2026">07/2026</option>
+        <option value="08/2026">08/2026</option>
+        <option value="09/2026">09/2026</option>
+        <option value="10/2026">10/2026</option>
+        <option value="11/2026">11/2026</option>
+        <option value="12/2026">12/2026</option>
+      </select>
       </div>
 
       <button class="btn-refresh" (click)="loadAllData()">
