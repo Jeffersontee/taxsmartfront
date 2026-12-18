@@ -18,6 +18,7 @@ import {
   IonButtons,
   IonSearchbar,
   IonTextarea,
+  AlertController,
   ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -45,6 +46,7 @@ import {
   attachOutline,
   refreshOutline,
   layersOutline,
+  linkOutline,
 } from 'ionicons/icons';
 import { DocumentService, IDocumentItem } from '../../../services/document/document.service';
 import { CompanyService } from '../../../services/company/company.service';
@@ -87,6 +89,7 @@ export class AdminDocumentsComponent implements OnInit {
   authService = inject(AuthService);
   router = inject(Router);
   private toastCtrl = inject(ToastController);
+  private alertCtrl = inject(AlertController);
 
   private readonly baseUrl = environment.apiBaseUrl || Strings.API_BASE_URL;
 
@@ -121,6 +124,7 @@ export class AdminDocumentsComponent implements OnInit {
   uploadTaskId = signal<string>('');
   selectedFile = signal<File | null>(null);
   selectedFiles = signal<File[]>([]);
+  previewDetails = signal<any[]>([]);
   uploadProgress = signal<number>(0);
   uploadModule = signal<string>('FISCAL');
   uploadDocType = signal<string>('NFE_XML');
@@ -285,6 +289,7 @@ export class AdminDocumentsComponent implements OnInit {
 
   constructor() {
     addIcons({
+      linkOutline,
       folderOpenOutline,
       cloudUploadOutline,
       documentTextOutline,
@@ -488,6 +493,7 @@ export class AdminDocumentsComponent implements OnInit {
       const files = Array.from(event.dataTransfer.files);
       this.selectedFiles.set(files);
       this.selectedFile.set(files[0]);
+      this.analyzeSelectedFiles(files);
       if (this.selectedCompanyId() && !this.uploadCompanyId()) {
         this.uploadCompanyId.set(this.selectedCompanyId());
       }
@@ -500,11 +506,53 @@ export class AdminDocumentsComponent implements OnInit {
       const fileArray = Array.from(files) as File[];
       this.selectedFiles.set(fileArray);
       this.selectedFile.set(fileArray[0]);
+      this.analyzeSelectedFiles(fileArray);
       if (this.selectedCompanyId() && !this.uploadCompanyId()) {
         this.uploadCompanyId.set(this.selectedCompanyId());
       }
     }
   }
+
+  analyzeSelectedFiles(files: File[]): void {
+    if (!files.length) return;
+    const formData = new FormData();
+    files.forEach((f) => formData.append('files', f));
+    formData.append('module', this.uploadModule());
+
+    this.documentService.previewIntelligence(formData).subscribe({
+      next: (res) => {
+        const items = res.data || [];
+        this.previewDetails.set(items);
+
+        const first = items[0];
+        if (first?.competence) {
+          this.selectedCompetence.set(first.competence);
+        }
+
+        const candidateNames = [first?.issuerName, first?.recipientName]
+          .filter(Boolean)
+          .map((n: string) => n.toLowerCase());
+
+        if (candidateNames.length && !this.uploadCompanyId()) {
+          const matched = this.companies().find((c) => {
+            const corp = (c.corporateName || '').toLowerCase();
+            const trade = (c.tradeName || '').toLowerCase();
+            return candidateNames.some((name) => (corp && name.includes(corp)) || (trade && name.includes(trade)));
+          });
+          if (matched) {
+            this.uploadCompanyId.set(matched._id);
+            this.loadTasksForCompany();
+          }
+        }
+      },
+      error: () => {},
+    });
+  }
+
+  filteredTasksForUpload = computed(() => {
+    const mod = (this.uploadModule() || '').toUpperCase();
+    return this.tasks().filter((t: any) => !t.category || String(t.category).toUpperCase() === mod);
+  });
 
   detectFilePreviewType(filename: string): string {
     const lower = filename.toLowerCase();
@@ -672,6 +720,69 @@ export class AdminDocumentsComponent implements OnInit {
     this.isImpedimentModalOpen.set(false);
     this.impedimentDocId.set(null);
     this.impedimentReason.set('');
+  }
+
+  goToTask(doc: IDocumentItem): void {
+    const taskId = typeof doc.taskId === 'string' ? doc.taskId : doc.taskId?._id;
+    if (!taskId) return;
+    this.router.navigate(['/admin/tasks'], { queryParams: { taskId } });
+  }
+
+  async promptLinkTask(doc: IDocumentItem): Promise<void> {
+    const tasks = this.availableTasks();
+    if (!tasks.length) {
+      const t = await this.toastCtrl.create({
+        message: 'Nenhuma tarefa encontrada na competência atual para vincular.',
+        duration: 3000,
+        color: 'warning',
+        position: 'top',
+      });
+      await t.present();
+      return;
+    }
+
+    const alert = await this.alertCtrl.create({
+      header: 'Vincular Documento à Tarefa',
+      subHeader: doc.originalFilename,
+      inputs: tasks.map((t) => ({
+        type: 'radio' as const,
+        label: t.title,
+        value: t._id,
+      })),
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Vincular',
+          handler: (taskId: string) => {
+            if (!taskId) return;
+            this.documentService.linkDocumentToTask(doc._id, taskId).subscribe({
+              next: (res) => {
+                this.toastCtrl
+                  .create({
+                    message: res.message || 'Documento vinculado à tarefa!',
+                    duration: 3000,
+                    color: 'success',
+                    position: 'top',
+                  })
+                  .then((toast) => toast.present());
+                this.loadDocs();
+              },
+              error: () => {
+                this.toastCtrl
+                  .create({
+                    message: 'Erro ao vincular documento à tarefa.',
+                    duration: 3000,
+                    color: 'danger',
+                    position: 'top',
+                  })
+                  .then((toast) => toast.present());
+              },
+            });
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   deleteDoc(doc: IDocumentItem): void {

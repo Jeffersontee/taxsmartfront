@@ -166,6 +166,27 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/admin/profile/profile.component').then(
+            (m) => m.ProfileComponent
+          ),
+      },
+      {
+        path: 'help',
+        loadComponent: () =>
+          import('./pages/admin/help/help.component').then(
+            (m) => m.HelpComponent
+          ),
+      },
+      {
+        path: 'task-templates',
+        loadComponent: () =>
+          import('./pages/admin/task-templates/task-templates.component').then(
+            (m) => m.TaskTemplatesComponent
+          ),
+      },
+      {
         path: 'storage',
         canActivate: [superAdminGuard],
         loadComponent: () =>
@@ -195,6 +216,20 @@ export const routes: Routes = [
         (m) => m.ClienteLayoutComponent
       ),
     children: [
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./pages/admin/profile/profile.component').then(
+            (m) => m.ProfileComponent
+          ),
+      },
+      {
+        path: 'help',
+        loadComponent: () =>
+          import('./pages/admin/help/help.component').then(
+            (m) => m.HelpComponent
+          ),
+      },
       {
         path: '',
         redirectTo: 'dashboard',

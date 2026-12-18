@@ -51,7 +51,7 @@
 
     <ion-content class="sidebar-content">
       <!-- Card do Usuário Logado -->
-      <div class="user-card" [title]="authService.currentUser()?.name || 'Empresa'">
+      <div class="user-card" routerLink="/company/profile" (click)="onNavClick()" style="cursor: pointer;" [title]="authService.currentUser()?.name || 'Empresa'">
         <div class="user-avatar-circle">
           <ion-icon name="person-circle-outline"></ion-icon>
         </div>
@@ -270,23 +270,25 @@
             <ion-label>Falar com Contador</ion-label>
           }
         </ion-item>
+        <ion-item
+          routerLink="/company/help"
+          routerLinkActive="active-item"
+          class="nav-item"
+          button
+          (click)="onNavClick()"
+          title="Central de Ajuda"
+        >
+          <ion-icon slot="start" name="help-circle-outline"></ion-icon>
+          @if (!isSidebarCollapsed()) {
+            <ion-label>Ajuda &amp; Orientações</ion-label>
+          }
+        </ion-item>
       </ion-list>
     </ion-content>
 
     <!-- Rodapé com Logout -->
     <div class="sidebar-footer">
       @if (!authService.isSuperAdmin()) {
-        <button
-          type="button"
-          class="logout-action-btn"
-          (click)="confirmDeleteAccount()"
-          title="Excluir minha conta"
-        >
-          <ion-icon name="trash-outline"></ion-icon>
-          @if (!isSidebarCollapsed()) {
-            <span>Excluir minha conta</span>
-          }
-        </button>
       }
       <button
         type="button"

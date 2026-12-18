@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
@@ -83,6 +84,7 @@ import { CompanyTasksManagerComponent } from '../../../components/company-tasks-
 })
 export class AdminCompaniesComponent implements OnInit {
   private companyService = inject(CompanyService);
+  private http = inject(HttpClient);
   private fb = inject(FormBuilder);
 
   // Signals
@@ -291,6 +293,50 @@ export class AdminCompaniesComponent implements OnInit {
       default:
         return 'badge-default';
     }
+  }
+
+  lookupCnpj(): void {
+    const cnpj = (this.companyForm.get('cnpj')?.value || '').replace(/\D/g, '');
+    if (cnpj.length !== 14) return;
+
+    this.http.get<any>(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`).subscribe({
+      next: (data) => {
+        this.companyForm.patchValue({
+          corporateName: data.razao_social || this.companyForm.get('corporateName')?.value,
+          tradeName: data.nome_fantasia || data.razao_social || this.companyForm.get('tradeName')?.value,
+          mainCnae: data.cnae_fiscal ? `${data.cnae_fiscal} - ${data.cnae_fiscal_descricao || ''}` : this.companyForm.get('mainCnae')?.value,
+          openingDate: data.data_inicio_atividade || this.companyForm.get('openingDate')?.value,
+          email: data.email || this.companyForm.get('email')?.value,
+          phone: data.ddd_telefone_1 || this.companyForm.get('phone')?.value,
+          street: data.logradouro || this.companyForm.get('street')?.value,
+          number: data.numero || this.companyForm.get('number')?.value,
+          complement: data.complemento || this.companyForm.get('complement')?.value,
+          neighborhood: data.bairro || this.companyForm.get('neighborhood')?.value,
+          city: data.municipio || this.companyForm.get('city')?.value,
+          state: data.uf || this.companyForm.get('state')?.value,
+          zipCode: data.cep || this.companyForm.get('zipCode')?.value,
+        });
+      },
+      error: () => {},
+    });
+  }
+
+  lookupCep(): void {
+    const cep = (this.companyForm.get('zipCode')?.value || '').replace(/\D/g, '');
+    if (cep.length !== 8) return;
+
+    this.http.get<any>(`https://viacep.com.br/ws/${cep}/json/`).subscribe({
+      next: (data) => {
+        if (data?.erro) return;
+        this.companyForm.patchValue({
+          street: data.logradouro || this.companyForm.get('street')?.value,
+          neighborhood: data.bairro || this.companyForm.get('neighborhood')?.value,
+          city: data.localidade || this.companyForm.get('city')?.value,
+          state: data.uf || this.companyForm.get('state')?.value,
+        });
+      },
+      error: () => {},
+    });
   }
 
   formatCNPJ(cnpj: string): string {

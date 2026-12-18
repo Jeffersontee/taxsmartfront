@@ -21,7 +21,7 @@
             <div class="select-container">
               <select formControlName="templateId" class="styled-native-select">
                 <option value="">Livre (Personalizado)</option>
-                @for (tpl of taskService.templates(); track tpl._id) {
+                @for (tpl of filteredTemplates; track tpl._id) {
                   <option [value]="tpl._id">{{ tpl.name }}</option>
                 }
               </select>

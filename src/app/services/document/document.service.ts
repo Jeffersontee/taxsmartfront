@@ -128,6 +128,24 @@ export class DocumentService {
   /**
    * Envia um arquivo para a esteira contábil
    */
+  linkDocumentToTask(documentId: string, taskId: string): Observable<ApiResponse<IDocumentItem>> {
+    const url = `${this.baseUrl}${Strings.API_DOCUMENTS}/${documentId}/link-task`;
+    return this.http.patch<ApiResponse<IDocumentItem>>(url, { taskId }).pipe(
+      tap((response) => {
+        if (response.success && response.data) {
+          this.documents.update((list) =>
+            list.map((d) => (d._id === documentId ? response.data! : d))
+          );
+        }
+      })
+    );
+  }
+
+  previewIntelligence(formData: FormData): Observable<ApiResponse<any[]>> {
+    const url = `${this.baseUrl}${Strings.API_DOCUMENTS}/preview-intelligence`;
+    return this.http.post<ApiResponse<any[]>>(url, formData);
+  }
+
   uploadDocument(formData: FormData): Observable<ApiResponse<IDocumentItem>> {
     this.isUploading.set(true);
     const url = `${this.baseUrl}${Strings.API_DOCUMENTS_UPLOAD}`;

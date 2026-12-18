@@ -52,6 +52,7 @@ import {
   closeOutline,
   calculatorOutline,
   personAddOutline,
+  helpCircleOutline,
 } from 'ionicons/icons';
 import { AuthService } from '../../../services/auth/auth.service';
 import { CompanyService } from '../../../services/company/company.service';
@@ -111,6 +112,7 @@ export class ClienteLayoutComponent implements OnInit {
 
   constructor() {
     addIcons({
+      helpCircleOutline,
       gridOutline,
       businessOutline,
       timeOutline,

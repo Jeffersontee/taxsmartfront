@@ -51,7 +51,7 @@
     <ion-content class="sidebar-content">
       
       <!-- User Profile Card in Sidebar -->
-      <div class="sidebar-user-card" [title]="roleLabel() + ' - ' + (authService.currentUser()?.name || '')">
+      <div class="sidebar-user-card" routerLink="/admin/profile" (click)="onNavClick()" style="cursor: pointer;" [title]="roleLabel() + ' - ' + (authService.currentUser()?.name || '')">
         <div class="user-avatar-circle">
           <ion-icon name="person-circle-outline"></ion-icon>
         </div>
@@ -232,6 +232,34 @@
           </ion-item>
 
           <ion-item
+            routerLink="/admin/task-templates"
+            routerLinkActive="active-item"
+            class="nav-item"
+            button
+            (click)="onNavClick()"
+            title="Templates de Tarefas"
+          >
+            <ion-icon slot="start" name="document-text-outline"></ion-icon>
+            @if (!isSidebarCollapsed()) {
+              <ion-label>Templates de Tarefas</ion-label>
+            }
+          </ion-item>
+
+          <ion-item
+            routerLink="/admin/help"
+            routerLinkActive="active-item"
+            class="nav-item"
+            button
+            (click)="onNavClick()"
+            title="Central de Ajuda"
+          >
+            <ion-icon slot="start" name="help-circle-outline"></ion-icon>
+            @if (!isSidebarCollapsed()) {
+              <ion-label>Ajuda &amp; Orientações</ion-label>
+            }
+          </ion-item>
+
+          <ion-item
             routerLink="/admin/users"
             routerLinkActive="active-item"
             class="nav-item"
@@ -313,14 +341,6 @@
 
     <!-- Sidebar Bottom Logout -->
     <div class="sidebar-footer">
-      @if (!authService.isSuperAdmin()) {
-        <button class="logout-action-btn" (click)="confirmDeleteAccount()" title="Excluir minha conta">
-          <ion-icon name="trash-outline"></ion-icon>
-          @if (!isSidebarCollapsed()) {
-            <span>Excluir minha conta</span>
-          }
-        </button>
-      }
       <button class="logout-action-btn" (click)="logout()" title="Sair do Sistema">
         <ion-icon name="log-out-outline"></ion-icon>
         @if (!isSidebarCollapsed()) {

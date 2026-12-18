@@ -597,6 +597,31 @@
               }
             </section>
 
+            @if (linkedDocuments().length > 0) {
+              <section class="task-section-accordion" style="margin-bottom: 12px;">
+                <div class="section-title-strip">
+                  <div class="strip-left">
+                    <h3>DOCUMENTOS VINCULADOS PELA CENTRAL ({{ linkedDocuments().length }})</h3>
+                  </div>
+                </div>
+                <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;">
+                  @for (ldoc of linkedDocuments(); track ldoc._id) {
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                      <div>
+                        <strong style="font-size: 0.85rem; color: #0f172a;">{{ ldoc.originalFilename }}</strong>
+                        <div style="font-size: 0.75rem; color: #64748b;">
+                          {{ ldoc.documentType }} • Comp: {{ ldoc.competence }} • {{ ldoc.stage }}
+                        </div>
+                      </div>
+                      <a [href]="documentService.getFileViewUrl(ldoc._id)" target="_blank" style="font-size: 0.8rem; font-weight: 600; color: #2563eb; text-decoration: none;">
+                        Visualizar
+                      </a>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+
             <!-- 4. SANFONA: ATIVIDADES SEM ANEXO -->
             <section class="task-section-accordion" [class.is-collapsed]="!isNoAttachmentAccordionOpen()">
               <div class="section-title-strip is-clickable" (click)="toggleNoAttachmentAccordion()">

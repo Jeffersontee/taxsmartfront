@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
@@ -129,6 +130,7 @@ export class TimelineComponent implements OnInit, OnDestroy {
   staffService = inject(StaffService);
   authService = inject(AuthService);
   documentService = inject(DocumentService);
+  linkedDocuments = signal<any[]>([]);
   private alertCtrl = inject(AlertController);
   private toastCtrl = inject(ToastController);
   private router = inject(Router);
@@ -287,7 +289,13 @@ export class TimelineComponent implements OnInit, OnDestroy {
     });
   });
 
+  private route = inject(ActivatedRoute);
+
   ngOnInit(): void {
+    const qTaskId = this.route.snapshot.queryParams['taskId'];
+    if (qTaskId) {
+      this.selectedTaskId.set(qTaskId);
+    }
     this.updateViewModeFromUrl(this.router.url);
     this.fetchData();
     this.companyService.loadCompanies().subscribe();
@@ -492,6 +500,10 @@ export class TimelineComponent implements OnInit, OnDestroy {
     this.selectedTaskId.set(task._id);
     this.mobileActiveTab.set('detail');
     this.loadClientUsers(task._id);
+    this.documentService.loadDocuments({ taskId: task._id }).subscribe({
+      next: (res: any) => this.linkedDocuments.set(res.data?.documents || []),
+      error: () => this.linkedDocuments.set([]),
+    });
     this.taskService.getById(task._id).subscribe();
   }
 

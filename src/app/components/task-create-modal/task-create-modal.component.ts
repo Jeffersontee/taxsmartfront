@@ -132,6 +132,13 @@ export class TaskCreateModalComponent implements OnInit {
     this.onClose.emit();
   }
 
+  get filteredTemplates() {
+    const cat = this.form?.get('category')?.value;
+    const all = this.taskService.templates();
+    if (!cat) return all;
+    return all.filter((t: any) => !t.category || t.category === cat);
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

@@ -1,0 +1,123 @@
+<div class="templates-page">
+  <div class="page-header">
+    <div class="header-text">
+      <span class="category-badge">SISTEMA • AUTOMAÇÃO</span>
+      <h1>Templates de Tarefas &amp; Documentos</h1>
+      <p>Configure modelos reutilizáveis com checklist e documentos solicitados.</p>
+    </div>
+    <ion-button color="primary" (click)="openNewForm()">
+      <ion-icon name="add-outline" slot="start"></ion-icon>
+      Novo Template
+    </ion-button>
+  </div>
+
+  @if (showForm()) {
+    <div class="template-form-card">
+      <h3>{{ editingId() ? 'Editar Template' : 'Novo Template' }}</h3>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Nome do Template *</label>
+          <input [(ngModel)]="formName" placeholder="Ex: Apuração Simples Nacional" />
+        </div>
+        <div class="field-group">
+          <label>Departamento *</label>
+          <select [(ngModel)]="formCategory">
+            <option value="FISCAL">Fiscal / Tributário</option>
+            <option value="CONTABIL">Contábil</option>
+            <option value="DP">Departamento Pessoal</option>
+            <option value="RH">Recursos Humanos</option>
+            <option value="GERAL">Geral</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Dia Vencimento Padrão</label>
+          <input type="number" [(ngModel)]="formDueDay" min="1" max="31" />
+        </div>
+        <div class="field-group">
+          <label>Recorrência</label>
+          <select [(ngModel)]="formRecurrence">
+            <option value="MENSAL">Mensal</option>
+            <option value="TRIMESTRAL">Trimestral</option>
+            <option value="ANUAL">Anual</option>
+            <option value="AVULSA">Avulsa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="regimes-section">
+        <label class="section-label">Regimes Alvo</label>
+        <div class="regimes-list">
+          @for (reg of availableRegimes; track reg) {
+            <label class="regime-checkbox">
+              <input type="checkbox" [checked]="formTargetRegimes().includes(reg)" (change)="toggleRegime(reg)" />
+              <span>{{ reg }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="docs-section">
+        <div class="docs-header">
+          <label class="section-label">Documentos Solicitados</label>
+          <ion-button size="small" fill="outline" (click)="addDocItem()">+ Adicionar Documento</ion-button>
+        </div>
+        @for (doc of formDocs(); track $index) {
+          <div class="doc-row">
+            <input [(ngModel)]="doc.title" placeholder="Nome do documento (ex: XML NF-e)" class="doc-title-input" />
+            <input [(ngModel)]="doc.description" placeholder="Descrição / instrução" class="doc-desc-input" />
+            <button type="button" (click)="removeDocItem($index)" class="btn-remove-doc">Remover</button>
+          </div>
+        }
+      </div>
+
+      <div class="form-actions">
+        <ion-button fill="outline" color="medium" (click)="showForm.set(false)">Cancelar</ion-button>
+        <ion-button color="primary" (click)="saveTemplate()">Salvar Template</ion-button>
+      </div>
+    </div>
+  }
+
+  <div class="filters-bar">
+    <input
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+      placeholder="Buscar template por nome..."
+      class="search-input"
+    />
+    <select [ngModel]="filterCategory()" (ngModelChange)="filterCategory.set($event)" class="category-select">
+      <option value="">Todos os Departamentos</option>
+      <option value="FISCAL">Fiscal / Tributário</option>
+      <option value="CONTABIL">Contábil</option>
+      <option value="DP">Departamento Pessoal</option>
+      <option value="RH">Recursos Humanos</option>
+      <option value="GERAL">Geral</option>
+    </select>
+  </div>
+
+  <div class="templates-grid">
+    @for (tpl of filteredTemplates(); track tpl._id) {
+      <div class="template-card">
+        <div class="card-top">
+          <ion-badge color="primary">{{ tpl.category }}</ion-badge>
+          <small>Venc. dia {{ tpl.defaultDueDay || 10 }}</small>
+        </div>
+        <h3>{{ tpl.name }}</h3>
+        <p class="card-meta">
+          {{ (tpl.requiredDocuments || []).length }} documento(s) solicitado(s) • {{ (tpl.checklist || []).length }} item(ns) no checklist
+        </p>
+        <div class="card-badges">
+          @if (tpl.recurrence) {
+            <span class="badge-recurrence">{{ tpl.recurrence }}</span>
+          }
+          @for (reg of tpl.targetRegimes || []; track reg) {
+            <span class="badge-regime">{{ reg }}</span>
+          }
+        </div>
+        <div class="card-actions">
+          <ion-button size="small" fill="outline" (click)="editTemplate(tpl)">Editar</ion-button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
