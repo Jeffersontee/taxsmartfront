@@ -12,6 +12,14 @@ on:
           - simulator
           - ipa_only
           - testflight
+      environment:
+        description: 'Ambiente (production ou staging)'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
 
 jobs:
   build-ios:
@@ -33,7 +41,7 @@ jobs:
         run: npm ci
 
       - name: Build Angular production bundle
-        run: npm run build -- --configuration=production
+        run: npm run build -- --configuration=${{ github.event.inputs.environment || 'production' }}
 
       - name: Sync Capacitor iOS
         run: npx cap sync ios
