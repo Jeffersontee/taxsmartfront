@@ -133,6 +133,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath ios/App/build/App.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             archive
 
       - name: Export IPA
