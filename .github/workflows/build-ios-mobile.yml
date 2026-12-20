@@ -81,8 +81,10 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH"
 
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          PP_UUID=$(security cms -D -i "$PP_PATH" | plutil -extract UUID raw -o -)
-          PP_NAME=$(security cms -D -i "$PP_PATH" | plutil -extract Name raw -o -)
+          PLIST_PATH=$RUNNER_TEMP/profile.plist
+          security cms -D -i "$PP_PATH" > "$PLIST_PATH"
+          PP_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PLIST_PATH")
+          PP_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$PLIST_PATH")
           cp "$PP_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"$PP_UUID.mobileprovision"
 
           echo "PP_UUID=$PP_UUID" >> $GITHUB_ENV
